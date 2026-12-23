@@ -3,7 +3,9 @@ package raisetech.StudentManagement.service;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
@@ -153,7 +155,7 @@ class StudentServiceTest {
 
 
   @Test
-  void 受講生詳細の登録_正常系テスト_リポジトリの処理が適切に呼び出せていること() {
+  void 受講生詳細の登録_正常系テスト１_リポジトリの処理が適切に呼び出せていること() {
     // 事前準備
     Student student = new Student();
     student.setStudentId("15");
@@ -176,6 +178,22 @@ class StudentServiceTest {
     Mockito.verify(repository, times(1))
         .registerStudentCourse(studentCourse);
   }
+
+  @Test
+  void 受講生詳細の登録_正常系テスト２_初期化処理がおこなわること() {
+    // 事前準備
+    String studentID = "999";
+    Student student = new Student();
+    student.setStudentId(studentID);
+    StudentCourse studentCourse = new StudentCourse();
+
+    sut.initStudentsCourse(studentCourse, student);
+
+    assertEquals(studentID, studentCourse.getStudentId());
+    assertEquals(LocalDateTime.now().getHour(), studentCourse.getStartDate().getHour());
+    assertEquals(LocalDateTime.now().plusYears(1).getYear(), studentCourse.getEndDate().getYear());
+  }
+
 
   @Test
   void 受講生詳細の登録_異常系テスト１_受講生情報の登録で例外が発生すること() {

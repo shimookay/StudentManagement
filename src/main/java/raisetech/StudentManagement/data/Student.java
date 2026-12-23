@@ -12,6 +12,8 @@ import lombok.Setter;
 @Setter
 public class Student {
 
+  @NotBlank
+  @Pattern(regexp = "^\\d+$", message = "数字のみ入力する様にして下さい。")
   private String studentId;
 
   @NotBlank

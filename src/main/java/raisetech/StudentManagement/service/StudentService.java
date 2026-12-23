@@ -78,7 +78,7 @@ public class StudentService {
    * @param studentsCourses 受講生コース情報
    * @param student         受講生
    */
-  private void initStudentsCourse(StudentCourse studentsCourses, Student student) {
+  public void initStudentsCourse(StudentCourse studentsCourses, Student student) {
 // パッケージプライベート化 ↓
 //void initStudentsCourse(StudentCourse studentsCourses, Student student) {
     LocalDateTime now = LocalDateTime.now();
