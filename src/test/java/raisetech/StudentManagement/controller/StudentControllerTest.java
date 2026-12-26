@@ -2,10 +2,12 @@ package raisetech.StudentManagement.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -22,6 +24,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import org.springframework.test.web.servlet.MockMvc;
@@ -55,7 +58,7 @@ class StudentControllerTest {
 
 
   @Test
-  void 受講生詳細の受講生で適切な値を入力した際に入力チェックに異常が発生しないこと_正常性() {
+  void 受講生詳細の受講生で適切な値を入力した際に入力チェックに異常が発生しないこと_正常系() {
     Student student = new Student();
     student.setStudentId("15");
     student.setName("CapliCorn");
@@ -75,7 +78,7 @@ class StudentControllerTest {
   }
 
   @Test
-  void 受講生詳細の受講生でIDに数字以外を用いたときに入力チェックに掛かること_異常性() {
+  void 受講生詳細の受講生でIDに数字以外を用いたときに入力チェックに掛かること_異常系() {
     Student student = new Student();
     student.setStudentId("テストです。");
     student.setName("CapliCorn");
@@ -93,6 +96,48 @@ class StudentControllerTest {
 
     assertThat(violations.size()).isEqualTo(1);
     assertThat(violations).extracting("message").containsOnly("数字のみ入力する様にして下さい。");
+  }
+
+
+  @Test
+  void 受講生詳細の検索が実行できて空で返ってくることること() throws Exception {
+    String studentId = "999";
+    mockMvc.perform(get("/student/{studentId}", studentId))
+        .andExpect(status().isOk());
+
+    verify(service, times(1)).searchStudent(studentId);
+  }
+
+
+  @Test
+  void 受講生詳細の登録が実行できて空で返ってくること() throws Exception {
+    // リクエストデータは適切に構築して入力チェックの検証も兼ねている。
+    // 本来であれば返りは登録されたデータが入るが、モック化すると意味がないためレスポンスは作らない。
+    mockMvc.perform(post("/registerStudent").contentType(MediaType.APPLICATION_JSON).content(
+        """
+            {
+                "student": {
+                  "name" :"ShinjikeKouji",
+                  "ruby" :"えなみ　しんじ",
+                  "nickname" :"しんじ",
+                  "email" :"shinji@email.com",
+                  "address" :"大阪府",
+                  "phone" :"07012345678",
+                  "age" :"45",
+                  "gender" :"Gray",
+                  "remark" :"会社員"
+                },
+                "studentCourseList" : [
+                  {
+                    "courseName" :"Java基礎"
+                  }
+                ]
+            }
+            """
+        ))
+        .andExpect(status().isOk());
+
+    verify(service, times(1)).registerStudent(any());
   }
 
 
@@ -124,7 +169,7 @@ class StudentControllerTest {
 
 
   @Test
-  void 受講生コースで適切な値を入力した際に入力チェックに異常が発生しないこと_正常性() {
+  void 受講生コースで適切な値を入力した際に入力チェックに異常が発生しないこと_正常系() {
     StudentCourse studentCourse = new StudentCourse();
     studentCourse.setCourseId("12");
     studentCourse.setStudentId("9");
@@ -138,7 +183,7 @@ class StudentControllerTest {
   }
 
   @Test
-  void 受講生コースでコース名が空欄の場合に入力チェックに掛かること_異常性() {
+  void 受講生コースでコース名が空欄の場合に入力チェックに掛かること_異常系() {
     StudentCourse studentCourse = new StudentCourse();
     studentCourse.setCourseId("12");
     studentCourse.setStudentId("9");
